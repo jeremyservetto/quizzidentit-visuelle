@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Découvrez l'ADN visuel de votre marque en 2 minutes — Quiz Atelier 24">
+  <title>Quel est l'ADN visuel de ta marque ? — Atelier 24</title>
+
+  <!-- Neue Haas Grotesk via Fontshare -->
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=neue-haas-grotesk-display@1,300,400,500,700&display=swap" rel="stylesheet">
+  <!-- Instrument Serif — accent serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       ATELIER 24 — Design tokens (editorial redesign)
+    ============================================================ */
+    :root {
+      /* Core palette */
+      --bg:       #F8F8F5;
+      --bg-muted: #EFEFE9;
+      --bg-soft:  #E6E6DF;
+      --fg1:      #111111;
+      --fg2:      #3D3D3D;
+      --fg3:      #888888;
+      --fg4:      #BBBBB5;
+      --accent:   #1C63CB;
+      --line:     #CECECB;
+
+      /* Marine (logo + accents) */
+      --marine-900: #10195A;
+      --marine-800: #1A2B7D;
+      --marine-700: #243BA2;
+
+      /* Legacy tokens (backward compat) */
+      --a24-ciel-700: #1C63CB;
+      --a24-ciel-500: #4D85DA;
+      --a24-ciel-300: #A6C2EC;
+      --a24-pale-200: #E6E6DF;
+      --a24-pale-100: #EFEFE9;
+      --a24-pale-50:  #F8F8F5;
+      --a24-blanc:    #FFFFFF;
+      --a24-marine-800: #1A2B7D;
+      --a24-marine-900: #10195A;
+      --a24-marine-700: #243BA2;
+
+      /* Typography */
+      --font-b: "Neue Haas Grotesk Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-d: "Instrument Serif", Georgia, "Times New Roman", serif;
+
+      /* Radii — editorial flat */
+      --r-sm: 2px; --r-md: 4px; --r-lg: 4px; --r-xl: 6px; --r-pill: 4px;
+
+      /* Shadows — very restrained */
+      --sh1: none;
+      --sh2: 0 2px 16px rgba(0,0,0,.06);
+      --sh3: 0 8px 40px rgba(0,0,0,.12);
+
+      /* Easing */
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    /* ============================================================
+       Reset & base
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-b);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--fg1);
+      background: var(--bg);
+      letter-spacing: -0.012em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100dvh;
+    }
+
+    /* Editorial masthead line */
+    body::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 2px;
+      background: var(--accent);
+      position: fixed;
+      top: 0;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+    input, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ============================================================
+       Background grid (Atelier 24 signature — kept)
+    ============================================================ */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right,  rgba(17,17,17,.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17,17,17,.028) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, black 0%, black 40%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 40%, transparent 100%);
+    }
+
+    /* ============================================================
+       Screen management
+    ============================================================ */
+    .screen { display: none; position: relative; z-index: 1; min-height: 100dvh; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ============================================================
+       Animations
+    ============================================================ */
+    @keyframes fu {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fu  { animation: fu 500ms var(--ease) both; }
+    .fu1 { animation-delay:  30ms; }
+    .fu2 { animation-delay: 100ms; }
+    .fu3 { animation-delay: 180ms; }
+    .fu4 { animation-delay: 260ms; }
+    .fu5 { animation-delay: 350ms; }
+    .fu6 { animation-delay: 450ms; }
+
+    /* ============================================================
+       Shared components
+    ============================================================ */
+
+    /* Logo */
+    .logo {
+      display: inline-flex; align-items: center; gap: 11px;
+      text-decoration: none; cursor: pointer;
+    }
+    .logo-mark { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .logo-mark svg { width: 32px; height: auto; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .logo-name { font-family: var(--font-d); font-size: 30px; color: var(--fg1); }
+    .logo-sub  {
+      font-family: var(--font-b); font-size: 9px; color: var(--fg3);
+      letter-spacing: .16em; text-transform: uppercase; margin-top: 2px;
+    }
+
+    /* Primary button */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px 32px; min-height: 50px;
+      background: var(--fg1); color: #fff;
+      border-radius: var(--r-md);
+      font-family: var(--font-b);
+      font-size: 14px; font-weight: 500;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      touch-action: manipulation;
+      transition: background 200ms var(--ease), transform 180ms var(--ease);
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0) scale(.98); }
+    .btn-arrow { transition: transform 200ms var(--ease); }
+    .btn-primary:hover .btn-arrow { transform: translateX(3px); }
+
+    /* Eyebrow */
+    .eyebrow {
+      font-size: 10px; font-weight: 500; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--fg3);
+    }
+
+    /* ============================================================
+       SCREEN 1 — Landing (editorial)
+    ============================================================ */
+    #screen-capture {
+      align-items: center; justify-content: center;
+      padding: 80px 24px 80px;
+      overflow: hidden;
+    }
+
+    .cap-wrap {
+      width: 100%; max-width: 560px;
+      text-align: left;
+      position: relative; z-index: 1;
+    }
+
+    /* Top bar: logo + badge */
+    .cap-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cap-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: transparent;
+      font-size: 9px; font-weight: 500; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--fg3);
+    }
+    .cap-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Rule between topbar and headline */
+    .cap-rule-spacer { height: 44px; }
+
+    .cap-h1 {
+      font-family: var(--font-d);
+      font-size: clamp(42px, 9vw, 68px);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 0.96;
+      color: var(--fg1);
+      margin: 0 0 22px;
+      text-align: left;
+    }
+    .cap-h1 em { font-style: italic; color: var(--accent); }
+
+    .cap-sub {
+      font-size: 15px; color: var(--fg3); font-weight: 300;
+      line-height: 1.7; letter-spacing: -0.01em;
+      margin: 0 0 44px;
+    }
+
+    /* Editorial numbered feature list */
+    .cap-feat {
+      border-top: 1px solid var(--line);
+      margin-bottom: 44px;
+    }
+    .cap-feat-item {
+      display: flex; align-items: flex-start; gap: 20px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+    .cap-feat-num {
+      font-size: 10px; font-weight: 500; color: var(--fg4);
+      letter-spacing: .06em; min-width: 20px; padding-top: 2px;
+    }
+    .cap-feat-body { display: flex; flex-direction: column; gap: 3px; }
+    .cap-feat-title { font-size: 14px; font-weight: 500; color: var(--fg1); letter-spacing: -0.012em; display: block; }
+    .cap-feat-desc  { font-size: 13px; color: var(--fg3); line-height: 1.55; }
+
+    .cap-start { border-radius: var(--r-md); }
+    .cap-note {
+      margin-top: 14px; font-size: 11px; color: var(--fg3);
+      display: flex; align-items: center; gap: 8px;
+      letter-spacing: -0.005em;
+    }
+    .cap-note-sep { opacity: .35; }
+
+    /* ============================================================
+       SCREEN 2 — Quiz (editorial)
+    ============================================================ */
+    #screen-quiz { flex-direction: column; }
+
+    /* Header — no frosted glass, clean editorial */
+    .qz-header {
+      padding: 16px 24px;
+      display: flex; align-items: center; gap: 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      position: sticky; top: 2px; z-index: 20;
+    }
+
+    .qz-logo { flex-shrink: 0; }
+    .qz-logo .logo-name { font-size: 14px; }
+
+    .qz-prog-wrap { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .qz-prog-meta { display: flex; justify-content: space-between; align-items: center; }
+    .qz-prog-bloc { font-size: 9px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--fg3); }
+    .qz-prog-count { font-size: 11px; color: var(--fg3); letter-spacing: -0.01em; }
+    .qz-prog-count strong { color: var(--fg1); font-weight: 600; }
+    .qz-prog-track { height: 1px; background: var(--line); overflow: hidden; }
+    .qz-prog-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 500ms var(--ease);
+    }
+
+    /* Body */
+    .qz-body {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 48px 24px 80px;
+    }
+
+    .qz-q-wrap { width: 100%; max-width: 640px; will-change: opacity, transform; }
+
+    .qz-q-num-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .qz-num-badge {
+      font-size: 10px; font-weight: 600; letter-spacing: .06em;
+      color: var(--fg3);
+    }
+    .qz-num-label { font-size: 11px; color: var(--fg4); font-weight: 400; }
+
+    .qz-q-text {
+      font-family: var(--font-d);
+      font-size: clamp(22px, 4.6vw, 34px);
+      font-weight: 400; letter-spacing: -0.028em; line-height: 1.15;
+      color: var(--fg1); margin: 0 0 28px;
+    }
+
+    /* Options 2×2 */
+    .qz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 440px) { .qz-options { grid-template-columns: 1fr; } }
+
+    .qz-opt {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 16px 18px; min-height: 68px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      text-align: left; cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        background 160ms var(--ease),
+        border-color 160ms var(--ease),
+        color 160ms var(--ease),
+        transform 140ms var(--ease);
+      position: relative; overflow: hidden;
+    }
+    .qz-opt:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateX(2px);
+    }
+    .qz-opt:active { transform: scale(.99); }
+
+    .qz-opt.sel {
+      background: var(--fg1);
+      border-color: var(--fg1);
+    }
+
+    .qz-opt-letter {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--bg-muted);
+      font-size: 10px; font-weight: 600; color: var(--fg3);
+      flex-shrink: 0;
+      transition: all 160ms var(--ease);
+    }
+    .qz-opt:hover .qz-opt-letter {
+      border-color: rgba(255,255,255,.3);
+      background: rgba(255,255,255,.15);
+      color: #fff;
+    }
+    .qz-opt.sel .qz-opt-letter {
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.25);
+      color: #fff;
+    }
+
+    .qz-opt-text {
+      font-size: 13px; line-height: 1.55; color: var(--fg2);
+      padding-top: 4px; letter-spacing: -0.01em;
+      transition: color 160ms;
+    }
+    .qz-opt:hover .qz-opt-text { color: #fff; }
+    .qz-opt.sel .qz-opt-text { color: #fff; font-weight: 500; }
+
+    /* Text question */
+    .qz-textarea {
+      width: 100%; min-height: 80px; padding: 16px 18px;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      background: var(--bg); font-size: 15px; color: var(--fg1);
+      outline: none; resize: none;
+      letter-spacing: -0.01em;
+      transition: border-color 160ms, box-shadow 160ms;
+    }
+    .qz-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(28,99,203,.1); }
+    .qz-textarea::placeholder { color: var(--fg4); }
+    .qz-text-hint { font-size: 11px; color: var(--fg3); margin-top: 8px; }
+
+    .btn-continue {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 16px; padding: 11px 22px; min-height: 42px;
+      background: var(--fg1); color: #fff;
+      border-radius: var(--r-md); font-size: 13px; font-weight: 500;
+      letter-spacing: -0.01em;
+      touch-action: manipulation;
+      transition: background 160ms, transform 160ms;
+    }
+    .btn-continue:hover { background: var(--accent); transform: translateX(2px); }
+    .btn-continue:active { transform: scale(.97); }
+
+    /* Navigation row */
+    .qz-nav {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-top: 24px;
+    }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; min-height: 40px;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      font-size: 12px; color: var(--fg3); letter-spacing: -0.01em;
+      touch-action: manipulation;
+      transition: all 160ms var(--ease);
+    }
+    .btn-back:hover { border-color: var(--fg2); color: var(--fg2); background: var(--bg-muted); }
+    .btn-back:active { transform: scale(.97); }
+
+    /* ============================================================
+       SCREEN 3 — Résultat (editorial 2-col hero)
+    ============================================================ */
+    #screen-result {
+      align-items: center; justify-content: flex-start;
+      padding: 0 24px 96px;
+    }
+    .res-inner { width: 100%; }
+    #res-inner { width: 100%; }
+
+    /* Hero band — 2-col editorial layout */
+    .res-hero-band {
+      width: 100vw; margin-left: calc(-50vw + 50%);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 56px;
+      background: var(--bg);
+      position: relative; overflow: hidden;
+    }
+    .res-hero-band::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right,  rgba(17,17,17,.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17,17,17,.022) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    /* 2-column grid inner */
+    .res-hero-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 0;
+      align-items: stretch;
+      padding: 0 24px;
+      position: relative; z-index: 1;
+    }
+
+    .res-hero-left {
+      padding: 56px 40px 52px 0;
+      border-right: 1px solid var(--line);
+    }
+
+    .res-hero-right {
+      padding: 56px 0 52px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .res-hero-top-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 48px;
+    }
+
+    /* Profile-specific subtle accent */
+    .prof-autorite .res-hero-band { border-top: 2px solid var(--marine-800); }
+    .prof-moderne  .res-hero-band { border-top: 2px solid var(--accent); }
+    .prof-luxe     .res-hero-band { border-top: 2px solid #8A7460; }
+
+    .res-eyebrow-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+    }
+    .res-eyebrow-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0;
+    }
+
+    .res-name {
+      font-family: var(--font-d);
+      font-size: clamp(52px, 11vw, 92px);
+      font-weight: 400; letter-spacing: -0.035em; line-height: 0.9;
+      color: var(--fg1); margin: 0;
+    }
+    .res-name em { font-style: italic; }
+
+    .res-tagline {
+      font-family: var(--font-d); font-style: italic;
+      font-size: clamp(15px, 2.2vw, 18px);
+      color: var(--fg2); line-height: 1.5;
+      margin: 0 0 28px; letter-spacing: -0.01em;
+    }
+
+    .res-tags {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .res-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: transparent;
+      font-size: 9px; font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--fg2);
+      align-self: flex-start;
+    }
+
+    /* Profile tag accent */
+    .prof-autorite .res-tag { border-color: rgba(26,43,125,.25); color: var(--marine-800); }
+    .prof-moderne  .res-tag { border-color: rgba(28,99,203,.25); color: var(--accent); }
+    .prof-luxe     .res-tag { border-color: rgba(138,116,96,.25); color: #6D5A44; }
+
+    /* Result logo row */
+    .res-logo-row { margin-bottom: 0; }
+
+    /* Mobile hero */
+    @media (max-width: 640px) {
+      .res-hero-inner {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+      }
+      .res-hero-left {
+        padding: 40px 0 28px;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .res-hero-right {
+        padding: 28px 0 40px;
+      }
+      .res-hero-top-row { margin-bottom: 24px; }
+    }
+
+    /* Divider */
+    .res-divider { height: 1px; background: var(--line); margin: 40px 0; }
+
+    /* Section label */
+    .res-sec-label {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 20px;
+    }
+    .res-sec-num {
+      font-size: 9px; font-weight: 500; color: var(--fg4);
+      letter-spacing: .06em; min-width: 18px;
+    }
+    .res-sec-label-text {
+      font-size: 9px; font-weight: 600; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--fg3); white-space: nowrap;
+    }
+    .res-sec-line { flex: 1; height: 1px; background: var(--line); }
+
+    /* Diagnostic */
+    .res-diag {
+      padding: 28px 32px;
+      background: var(--bg-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+    .res-diag p {
+      font-size: 15px; line-height: 1.82; color: var(--fg2);
+      letter-spacing: -0.012em; margin: 0;
+    }
+
+    /* Forces — editorial list style */
+    .res-forces { display: flex; flex-direction: column; }
+    .res-force {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .res-forces .res-force:first-child { border-top: 1px solid var(--line); }
+    .res-force-arr {
+      color: var(--accent); flex-shrink: 0; margin-top: 2px;
+      font-size: 16px; line-height: 1; font-weight: 400;
+    }
+    .res-force-txt { font-size: 14px; color: var(--fg1); line-height: 1.65; letter-spacing: -0.01em; }
+
+    /* Profile force accent */
+    .prof-autorite .res-force-arr { color: var(--marine-800); }
+    .prof-moderne  .res-force-arr { color: var(--accent); }
+    .prof-luxe     .res-force-arr { color: #8A7460; }
+
+    /* Typo tags */
+    .res-typo { display: flex; gap: 6px; flex-wrap: wrap; }
+    .res-typo-tag {
+      padding: 8px 16px; border-radius: var(--r-md);
+      background: var(--fg1); color: #fff;
+      font-size: 11px; font-weight: 500; letter-spacing: -0.005em;
+    }
+
+    /* Piège */
+    .res-piege {
+      padding: 26px 30px;
+      background: var(--bg-muted);
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--fg1);
+      border-radius: 0 var(--r-md) var(--r-md) 0;
+    }
+    .res-piege-label {
+      font-size: 9px; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--fg1);
+      margin-bottom: 12px;
+    }
+    .res-piege p { font-size: 14px; line-height: 1.78; color: var(--fg2); margin: 0; letter-spacing: -0.01em; }
+
+    /* Profile piège accent */
+    .prof-luxe    .res-piege { border-left-color: #8A7460; }
+    .prof-luxe    .res-piege-label { color: #6D5A44; }
+    .prof-moderne .res-piege { border-left-color: var(--accent); }
+    .prof-moderne .res-piege-label { color: var(--accent); }
+
+    /* CTA */
+    .res-cta {
+      text-align: center; margin-top: 56px;
+      padding: 56px 40px;
+      background: var(--fg1);
+      border-radius: var(--r-md);
+      position: relative; overflow: hidden;
+    }
+    .res-cta::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right,  rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .res-cta > * { position: relative; z-index: 1; }
+    .res-cta-h {
+      font-family: var(--font-d);
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 400; letter-spacing: -0.025em; line-height: 1.15;
+      color: #fff; margin: 0 0 32px;
+    }
+    .res-cta-h em { font-style: italic; color: var(--accent); }
+
+    .btn-calendly {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 10px; padding: 15px 36px; min-height: 50px;
+      background: #fff; color: var(--fg1);
+      border-radius: var(--r-md); font-size: 14px; font-weight: 500;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      touch-action: manipulation;
+      transition: background 180ms, color 180ms, transform 200ms var(--ease);
+    }
+    .btn-calendly:hover {
+      background: var(--accent);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .btn-calendly:active { transform: translateY(0) scale(.98); }
+    .btn-cal-arr { transition: transform 200ms var(--ease); }
+    .btn-calendly:hover .btn-cal-arr { transform: translateX(4px); }
+
+    .res-cta-note { margin-top: 14px; font-size: 11px; color: rgba(255,255,255,.4); letter-spacing: -0.005em; }
+
+    /* Luxe CTA */
+    .prof-luxe .res-cta { background: linear-gradient(150deg, #1A1218 0%, #2A1F2E 50%, #3A2A1A 100%); }
+    .prof-luxe .res-cta-h em { color: #C4A882; }
+    .prof-luxe .btn-calendly:hover { background: #C4A882; color: var(--fg1); }
+
+    .res-footer { margin-top: 40px; text-align: center; font-size: 10px; color: var(--fg4); letter-spacing: .1em; text-transform: uppercase; }
+
+    /* Profile name accent */
+    .prof-luxe     .res-name em { color: #8A7460; }
+    .prof-luxe     .res-eyebrow-dot { background: #8A7460; }
+    .prof-moderne  .res-name em { color: var(--accent); }
+    .prof-autorite .res-name em { color: var(--marine-800); }
+    .prof-autorite .res-eyebrow-dot { background: var(--marine-800); }
+
+    /* ============================================================
+       Moodboard bento
+    ============================================================ */
+    .res-moodboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 200px;
+      gap: 6px;
+      margin: 0 0 40px;
+    }
+    .res-mb-cell {
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: var(--bg-muted);
+      border: 1px solid var(--line);
+      transition: opacity 250ms var(--ease);
+    }
+    .res-mb-cell:hover { opacity: .9; }
+    .res-mb-cell img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 500ms var(--ease);
+    }
+    .res-mb-cell:hover img { transform: scale(1.04); }
+
+    /* ============================================================
+       Result inner content wrapper
+    ============================================================ */
+    .res-content-wrap {
+      width: 100%; max-width: 680px; margin: 0 auto;
+    }
+
+    /* ============================================================
+       Mobile
+    ============================================================ */
+    @media (max-width: 600px) {
+      #screen-capture { padding: 60px 20px 64px; }
+      .cap-h1 { font-size: clamp(38px, 10vw, 54px); }
+      .res-moodboard { grid-auto-rows: 110px; gap: 4px; }
+      .res-mb-cell { border-radius: var(--r-sm); }
+      .qz-header { padding: 13px 16px; gap: 14px; }
+      .qz-body { padding: 32px 16px 64px; }
+      #screen-result { padding: 0 16px 72px; }
+      .res-diag { padding: 22px 24px; }
+      .res-piege { padding: 20px 22px; }
+      .res-cta { padding: 36px 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- ============================================================
+     ÉCRAN 1 — Capture (editorial)
+============================================================ -->
+<section id="screen-capture" class="screen active">
+  <div class="cap-wrap">
+
+    <!-- Top bar: logo + badge -->
+    <div class="cap-topbar fu fu1">
+      <a class="logo" id="logo-cap" href="#">
+        <span class="logo-name">Atelier 24</span>
+      </a>
+      <div class="cap-badge">
+        <span class="cap-badge-dot"></span>
+        Quiz — ADN de marque
+      </div>
+    </div>
+
+    <div class="cap-rule-spacer"></div>
+
+    <h1 class="cap-h1 fu fu2">
+      Quel est<br><em>l'ADN visuel</em><br>de ta marque ?
+    </h1>
+
+    <p class="cap-sub fu fu3">Réponds à 12 questions sur ta marque.<br>Reçois ton profil d'identité visuelle en 2 minutes.</p>
+
+    <div class="cap-feat fu fu4">
+      <div class="cap-feat-item">
+        <span class="cap-feat-num">01</span>
+        <div class="cap-feat-body">
+          <span class="cap-feat-title">Ton profil de marque personnalisé</span>
+          <span class="cap-feat-desc">Diagnostic visuel · forces à exploiter · directions typographiques</span>
+        </div>
+      </div>
+      <div class="cap-feat-item">
+        <span class="cap-feat-num">02</span>
+        <div class="cap-feat-body">
+          <span class="cap-feat-title">2 minutes, résultat immédiat</span>
+          <span class="cap-feat-desc">12 questions · 3 profils possibles · aucune inscription requise</span>
+        </div>
+      </div>
+      <div class="cap-feat-item">
+        <span class="cap-feat-num">03</span>
+        <div class="cap-feat-body">
+          <span class="cap-feat-title">Le piège à éviter pour ton profil</span>
+          <span class="cap-feat-desc">L'erreur visuelle la plus fréquente à ton niveau de positionnement</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary cap-start fu fu5" id="btn-start">
+      Commencer le quiz
+      <svg class="btn-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <p class="cap-note fu fu6">
+      12 questions <span class="cap-note-sep">·</span>
+      2 minutes <span class="cap-note-sep">·</span>
+      Résultat immédiat
+    </p>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     ÉCRAN 2 — Quiz
+============================================================ -->
+<section id="screen-quiz" class="screen">
+
+  <header class="qz-header">
+    <a class="logo qz-logo" id="logo-qz" href="#">
+      <span class="logo-name">Atelier 24</span>
+    </a>
+
+    <div class="qz-prog-wrap">
+      <div class="qz-prog-meta">
+        <span class="qz-prog-bloc" id="qz-bloc">Bloc A</span>
+        <span class="qz-prog-count"><strong id="qz-cur">1</strong>&thinsp;/&thinsp;12</span>
+      </div>
+      <div class="qz-prog-track">
+        <div class="qz-prog-fill" id="qz-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="qz-body">
+    <div class="qz-q-wrap" id="qz-q-wrap">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+</section>
+
+<!-- ============================================================
+     ÉCRAN 3 — Résultat
+============================================================ -->
+<section id="screen-result" class="screen">
+  <div id="res-inner">
+    <!-- Injected by JS -->
+  </div>
+</section>
+
+<!-- ============================================================
+     JavaScript
+============================================================ -->
+<script>
+'use strict';
+
+/* ── DATA ────────────────────────────────────────────────── */
+
+const QUESTIONS = [
+  {
+    bloc: 'A — Business & Positionnement',
+    text: 'Quelle est ton activité principale ?',
+    opts: ['Coach (business, perso, bien-être)', 'E-commerce / Marque produit', 'Agence / Freelance créatif', 'Formateur / Créateur de contenu'],
+    sc: [{},{},{},{}]
+  },
+  {
+    bloc: 'A — Business & Positionnement',
+    text: 'Où en es-tu avec ton identité visuelle ?',
+    opts: ["J'ai un logo fait vite, rien d'autre", "J'ai des visuels mais tout est incohérent", "J'ai une charte mais elle ne me représente plus", "Je pars de zéro"],
+    sc: [{},{},{},{}]
+  },
+  {
+    bloc: 'A — Business & Positionnement',
+    text: 'Ton positionnement tarifaire ?',
+    opts: ['Accessible / entrée de gamme', 'Milieu de gamme', 'Premium', 'Ultra premium / exclusif'],
+    sc: [{},{},{autorite:2,moderne:1},{luxe:3,autorite:1}]
+  },
+  {
+    bloc: 'B — Personnalité de marque',
+    text: 'Si ta marque était une personne, elle serait …',
+    opts: ['Le mentor qui rassure et guide', "L'expert pointu qui impressionne", 'Le créatif qui bouscule les codes', 'Le leader discret qui inspire confiance'],
+    sc: [{moderne:2},{autorite:3},{},{luxe:3}]
+  },
+  {
+    bloc: 'B — Personnalité de marque',
+    text: 'Quelle émotion tu veux déclencher chez ton client ?',
+    opts: ['Confiance et sécurité', 'Désir et inspiration', 'Clarté et simplicité', 'Prestige et exclusivité'],
+    sc: [{autorite:2},{},{moderne:2},{luxe:3}]
+  },
+  {
+    bloc: 'B — Personnalité de marque',
+    text: 'Ton style de communication naturel ?',
+    opts: ['Direct, cash, sans fioritures', 'Doux, bienveillant, humain', 'Élégant, posé, sophistiqué', 'Énergique, dynamique, affirmé'],
+    sc: [{autorite:2},{},{luxe:2,autorite:1},{moderne:2}]
+  },
+  {
+    bloc: 'B — Personnalité de marque',
+    text: "Une marque dont tu admires l'univers visuel ?",
+    type: 'text',
+    placeholder: 'Ex : Apple, Hermès, Notion, Arc …'
+  },
+  {
+    bloc: 'C — Préférences visuelles',
+    text: "Quelle palette t'attire instinctivement ?",
+    opts: ['Tons neutres — crème, sable, gris chaud', 'Tons froids — blanc, gris froid, bleu', 'Tons terre — rouille, ocre, vert sage', 'Tons contrastés — noir, blanc, accent fort'],
+    sc: [{autorite:2,luxe:1},{moderne:2},{},{luxe:2,autorite:1}]
+  },
+  {
+    bloc: 'C — Préférences visuelles',
+    text: 'Quelle typographie te correspond ?',
+    opts: ['Serif élégant — Garamond, Playfair, Canela', 'Sans-serif moderne — Futura, Helvetica, Inter', 'Script humain — manuscrit, organique', 'Géométrique bold — Impact, contrasté'],
+    sc: [{autorite:2,luxe:1},{moderne:2},{},{moderne:1}]
+  },
+  {
+    bloc: 'C — Préférences visuelles',
+    text: 'Quelle ambiance visuelle pour ton univers ?',
+    opts: ['Épuré, aéré, beaucoup de blanc', 'Dense, riche, fort en matière', 'Doux, organique, naturel', 'Sombre, contrasté, dramatique'],
+    sc: [{moderne:2},{autorite:1},{},{luxe:2}]
+  },
+  {
+    bloc: 'C — Préférences visuelles',
+    text: 'Ce que tu veux absolument éviter ?',
+    opts: ['Paraître trop générique / sans personnalité', 'Paraître trop froid / inaccessible', 'Paraître trop cheap / pas professionnel', 'Paraître trop chargé / surchargé'],
+    sc: [{},{},{},{}]
+  },
+  {
+    bloc: 'D — Frein principal',
+    text: "Qu'est-ce qui te freine le plus aujourd'hui ?",
+    opts: ['Je ne sais pas par où commencer', "J'ai essayé seul mais ça ne me ressemble pas", "Je n'ai pas le temps de m'en occuper", "Je n'arrive pas à mettre des mots sur ce que je veux"],
+    sc: [{},{},{},{}]
+  }
+];
+
+const PROFILES = {
+  autorite: {
+    css: 'prof-autorite',
+    name: "L'Autorité Sobre",
+    nameHtml: "L'<em>Autorité Sobre</em>",
+    tags: ['Rigueur', 'Présence', 'Impact'],
+    tagline: "Tu as l'expertise. Ton image ne le dit pas encore.",
+    diagnostic: "Tu as des années derrière toi, des résultats concrets, une vraie valeur à apporter. Mais quand un prospect te découvre pour la première fois, son cerveau fait le calcul en 3 secondes — et ton image visuelle ne reflète pas encore le niveau auquel tu joues. Ce n'est pas un problème de compétences. C'est un problème de traduction. Ton positionnement existe dans ta tête, dans tes résultats, dans ce que tes clients disent de toi. Il n'existe pas encore dans ce que les gens voient. Résultat : ton image ne justifie pas tes tarifs, et tu perds des clients face à des concurrents qui ne valent pas mieux que toi — mais qui ont l'air plus sérieux.",
+    forces: [
+      "Un monogramme ou sigle fort qui fonctionne seul, sans explication",
+      "Un serif classique (Canela, Freight, Playfair) qui installe l'autorité dès le titre"
+    ],
+    typo: ['Serif classique fort', 'Contraste de graisse', 'Espacements maîtrisés'],
+    piege: "Beaucoup de business à ce niveau essaient de \"monter en gamme\" en copiant les codes du luxe — l'or, le serif ultra-fin, le noir dramatique. Le résultat sonne faux, parce que le luxe n'est pas l'autorité. L'autorité, c'est la clarté. Un monogramme bien construit sur une typographie forte dit plus que n'importe quelle dorure.",
+    ctaHeadline: "Ton niveau mérite une <em>image à la hauteur</em>. On en parle ?",
+    mbFolder: 'Moodboards/autorite',
+    mbImages: [
+      '2bfd2c399771230503d2d4f56416dfd9.jpg',
+      '46d4b26a9576a68c25ae541fc70a7bb6.jpg',
+      '6bb6078c8d39cc27cbc847d8ad3c7a75.jpg',
+      '8714af041aab4b713f0d58619a399231.jpg',
+      '8977455db1dabe21a413038caef4bf77.jpg',
+      '965ed8f04b8a24ebfe051dabf051d42f.jpg',
+      'b60ee13b3586cecd9765df0c89f8d29e.jpg',
+      'dfb5ba6a2b71e773c6e026f8c82a9210.jpg',
+      'e3767fa7ffa46792c4df004c5135102f.jpg',
+      'e9cfbb6760de324950202bad3de19f75.jpg'
+    ]
+  },
+  moderne: {
+    css: 'prof-moderne',
+    name: "Le Moderne Épuré",
+    nameHtml: "Le <em>Moderne Épuré</em>",
+    tags: ['Clarté', 'Précision', 'Système'],
+    tagline: "Tu as construit quelque chose de sérieux. Ton image doit enfin le confirmer.",
+    diagnostic: "Tu as une activité qui tourne, une offre claire, des clients satisfaits. Mais visuellement, quelque chose coince. Ton image donne l'impression d'un freelance qui démarre — pas d'une structure dans laquelle on peut avoir confiance et investir. Ce n'est pas une question de goût. C'est une question de système. Une identité visuelle moderne et épurée, ça ne s'improvise pas sur Canva un dimanche soir. Ça se construit : un signe géométrique fort, une typographie sans-serif précise, une palette bicolore tenue avec rigueur sur tous tes supports. Quand ce système existe, tout change. Ton site, tes réseaux, tes propositions commerciales parlent d'une seule voix.",
+    forces: [
+      "Un signe géométrique simple et mémorable associé à un wordmark lisible à toutes les tailles",
+      "Un sans-serif géométrique (Futura, Geist, Neue Haas) qui installe la rigueur sans rigidité"
+    ],
+    typo: ['Sans-serif géométrique', 'Contraste bold / light', 'Zéro décoration'],
+    piege: "Un Canva bien fait, c'est mieux que rien. Mais ce n'est pas une identité. Une identité, c'est un système de règles qui tient seul — même quand tu n'es pas là pour le contrôler. Sans ce système, chaque nouveau visuel repart de zéro. Tu perds du temps, tu perds en cohérence, et ton image ne capitalise jamais vraiment.",
+    ctaHeadline: "Ton business mérite un <em>système visuel qui scale</em> avec lui. On construit ça ensemble ?",
+    mbFolder: 'Moodboards/moderne',
+    mbImages: [
+      '389df77a5812cb840f3676247c4c67d2.jpg',
+      '5204bccefdef2328b334bd9e58607baa.jpg',
+      '6e8fe7f70f59baa623c06f52ee9858fb.jpg',
+      '84ee380a5b48f99c24e0fb5cb6ccd14f.jpg',
+      '864317814104879ef8e9a662c4d79c00.jpg',
+      '8d4952651771f650df2f1c76b74ba895.jpg',
+      'efe0e1baa4982c9927354c2a79686a05.jpg',
+      'f90b23d9b044285e3cf3440a0717d6cd.jpg'
+    ]
+  },
+  luxe: {
+    css: 'prof-luxe',
+    name: "Le Luxe Discret",
+    nameHtml: "Le <em>Luxe Discret</em>",
+    tags: ['Rareté', 'Raffinement', 'Silence'],
+    tagline: "Ton offre est premium. Chaque détail visuel doit le confirmer — sans le crier.",
+    diagnostic: "Tu joues dans la cour du haut de gamme. Tes tarifs le reflètent, tes résultats aussi. Mais quand un prospect arrive sur ta page, il ne ressent pas encore ce décalage entre ce que tu vaux et ce qu'il voit. Le problème n'est pas l'absence d'effort visuel. C'est l'absence de cohérence entre ton niveau de positionnement et les signaux que ton image envoie. Un client premium ne cherche pas le beau — il cherche les bons signes. Quand cette cohérence existe, tu n'as plus besoin de te justifier sur ton prix. Ton image le fait pour toi.",
+    forces: [
+      "Un signe abstrait minimaliste qui existe indépendamment du nom — mémorable, intemporel",
+      "Un mix serif titre + sans-serif corps très fin qui installe la tension entre chaleur et rigueur"
+    ],
+    typo: ['Serif titre contrasté', 'Sans-serif corps ultra-fin', 'Espacements extrêmes'],
+    piege: "Le réflexe le plus courant à ce niveau : copier les codes des grandes maisons. Le noir profond, l'or, le serif Didot. Le problème, c'est que ces codes appartiennent à des marques qui ont 50 ans d'histoire derrière elles. Appliqués sans cette histoire, ils sonnent faux — et ton client premium le perçoit immédiatement. Le vrai luxe discret, c'est un langage visuel qui t'appartient entièrement. Pas un emprunt.",
+    ctaHeadline: "Ton positionnement mérite une <em>identité qui lui ressemble</em> vraiment. On en parle ?",
+    mbFolder: 'Moodboards/luxe',
+    mbImages: [
+      '0ec55afe62550ceb7d875055c7fde18c.jpg',
+      '15d3f120273423db881380c1f3bd47fe.jpg',
+      '2852f11b21e3300e7bb82cfe8b88354b.jpg',
+      '36aae7a8ae23d1171a6e49a02c8eeb1f.jpg',
+      '3fbe62cdf0e6487349ff46703287dc29.jpg',
+      '92f5e4be2477bafdb118c4209559ad2b.jpg',
+      'd3c2c0a6e2823fb6ccd03b8e2d4a3b1b.jpg',
+      'dbfb5ddd4267878e7336dda71aaf9272.jpg'
+    ]
+  }
+};
+
+/* ── STATE ───────────────────────────────────────────────── */
+
+const S = {
+  q: 0,
+  answers: Array(12).fill(null),
+  scores: {autorite:0, moderne:0, luxe:0}
+};
+
+/* ── SCREENS ─────────────────────────────────────────────── */
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── LANDING ─────────────────────────────────────────────── */
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  S.q = 0;
+  S.scores = {autorite:0, moderne:0, luxe:0};
+  S.answers = Array(12).fill(null);
+  showScreen('screen-quiz');
+  renderQ(0, 'right');
+});
+
+/* ── QUIZ ────────────────────────────────────────────────── */
+
+const LETTERS = ['A','B','C','D'];
+
+function renderQ(idx, dir) {
+  const q    = QUESTIONS[idx];
+  const wrap = document.getElementById('qz-q-wrap');
+
+  document.getElementById('qz-cur').textContent  = idx + 1;
+  document.getElementById('qz-bloc').textContent = q.bloc;
+  document.getElementById('qz-fill').style.width = (idx / 12 * 100) + '%';
+
+  wrap.style.transition = 'opacity 140ms ease, transform 140ms ease';
+  wrap.style.opacity    = '0';
+  wrap.style.transform  = dir === 'right' ? 'translateX(-14px)' : 'translateX(14px)';
+
+  setTimeout(() => {
+    let html = '';
+    html += `<div class="qz-q-num-row">
+      <span class="qz-num-badge">${String(idx + 1).padStart(2,'0')}</span>
+      <span class="qz-num-label">/ 12</span>
+    </div>`;
+    html += `<h2 class="qz-q-text">${q.text}</h2>`;
+
+    if (q.type === 'text') {
+      const saved = S.answers[idx] || '';
+      html += `<textarea class="qz-textarea" id="qz-ta" rows="2" placeholder="${q.placeholder}">${saved}</textarea>`;
+      html += `<p class="qz-text-hint">Champ libre — aucune incidence sur ton résultat.</p>`;
+      html += `<button class="btn-continue" id="btn-cont">Continuer
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>`;
+    } else {
+      html += `<div class="qz-options">`;
+      q.opts.forEach((opt, i) => {
+        const sel = S.answers[idx] === i ? ' sel' : '';
+        html += `<button class="qz-opt${sel}" data-i="${i}">
+          <span class="qz-opt-letter">${LETTERS[i]}</span>
+          <span class="qz-opt-text">${opt}</span>
+        </button>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `<div class="qz-nav">`;
+    if (idx > 0) {
+      html += `<button class="btn-back" id="btn-back">
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M12 7H2M2 7L6 3M2 7L6 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Précédent
+      </button>`;
+    } else {
+      html += `<span></span>`;
+    }
+    html += `</div>`;
+
+    wrap.innerHTML = html;
+
+    wrap.style.transition = 'none';
+    wrap.style.opacity    = '0';
+    wrap.style.transform  = dir === 'right' ? 'translateX(14px)' : 'translateX(-14px)';
+    void wrap.offsetHeight;
+    wrap.style.transition = 'opacity 280ms cubic-bezier(0.16,1,0.3,1), transform 280ms cubic-bezier(0.16,1,0.3,1)';
+    wrap.style.opacity    = '1';
+    wrap.style.transform  = 'translateX(0)';
+
+    if (q.type === 'text') {
+      document.getElementById('btn-cont').addEventListener('click', () => {
+        S.answers[idx] = (document.getElementById('qz-ta').value || '').trim();
+        advance();
+      });
+    } else {
+      wrap.querySelectorAll('.qz-opt').forEach(btn => {
+        btn.addEventListener('click', () => pickOpt(idx, +btn.dataset.i));
+      });
+    }
+    const bb = document.getElementById('btn-back');
+    if (bb) bb.addEventListener('click', () => { S.q--; renderQ(S.q, 'left'); });
+
+  }, 160);
+}
+
+function pickOpt(qIdx, optIdx) {
+  document.querySelectorAll('.qz-opt').forEach((b,i) => {
+    b.classList.toggle('sel', i === optIdx);
+  });
+
+  const prev = S.answers[qIdx];
+  if (prev !== null) {
+    const ps = QUESTIONS[qIdx].sc[prev] || {};
+    Object.keys(ps).forEach(k => { S.scores[k] -= ps[k]; });
+  }
+
+  S.answers[qIdx] = optIdx;
+  const ns = QUESTIONS[qIdx].sc[optIdx] || {};
+  Object.keys(ns).forEach(k => { S.scores[k] = (S.scores[k]||0) + ns[k]; });
+
+  setTimeout(advance, 380);
+}
+
+function advance() {
+  if (S.q < 11) { S.q++; renderQ(S.q, 'right'); }
+  else          { showResult(); }
+}
+
+/* ── SCORING ─────────────────────────────────────────────── */
+
+function getProfile() {
+  const {autorite: a, moderne: m, luxe: l} = S.scores;
+  if (l > a && l > m) return 'luxe';
+  if (a > l && a > m) return 'autorite';
+  if (m > a && m > l) return 'moderne';
+  if (l >= a && l >= m) return 'luxe';
+  if (a >= m)           return 'autorite';
+  return 'moderne';
+}
+
+/* ── RESULT ──────────────────────────────────────────────── */
+
+function buildBento(p) {
+  if (!p.mbImages || !p.mbImages.length) return '';
+  var n = p.mbImages.length;
+  var layouts = {
+    10: [
+      {c:'1/3',r:'1/2'}, {c:'3/4',r:'1/2'},
+      {c:'1/2',r:'2/3'}, {c:'2/3',r:'2/3'}, {c:'3/4',r:'2/3'},
+      {c:'1/2',r:'3/4'}, {c:'2/3',r:'3/4'}, {c:'3/4',r:'3/4'},
+      {c:'1/3',r:'4/5'}, {c:'3/4',r:'4/5'}
+    ],
+    8: [
+      {c:'1/3',r:'1/3'}, {c:'3/4',r:'1/2'},
+      {c:'3/4',r:'2/3'},
+      {c:'1/2',r:'3/4'}, {c:'2/3',r:'3/4'}, {c:'3/4',r:'3/4'},
+      {c:'1/3',r:'4/5'}, {c:'3/4',r:'4/5'}
+    ]
+  };
+  var layout = layouts[n] || [];
+  var cells = '';
+  p.mbImages.forEach(function(img, i) {
+    var pos = layout[i] || {c:'auto',r:'auto'};
+    var st = pos.c !== 'auto'
+      ? ' style="grid-column:' + pos.c + ';grid-row:' + pos.r + ';"'
+      : '';
+    cells += '<div class="res-mb-cell"' + st + '>' +
+      '<img src="' + p.mbFolder + '/' + img + '" alt="Moodboard ' + (i + 1) + '" loading="lazy">' +
+      '</div>';
+  });
+  return '<div class="res-divider"></div>' +
+    '<div class="fu fu5">' +
+    '<div class="res-sec-label">' +
+    '<span class="res-sec-num">04</span>' +
+    '<span class="res-sec-label-text">Moodboard</span>' +
+    '<span class="res-sec-line"></span>' +
+    '</div>' +
+    '<div class="res-moodboard">' + cells + '</div>' +
+    '</div>';
+}
+
+
+function showResult() {
+  document.getElementById('qz-fill').style.width = '100%';
+
+  const key = getProfile();
+  const p   = PROFILES[key];
+
+  const html = `
+<div class="${p.css}">
+
+  <!-- 2-column editorial hero -->
+  <div class="res-hero-band">
+    <div class="res-hero-inner">
+
+      <!-- Left: massive profile name -->
+      <div class="res-hero-left">
+        <div class="res-eyebrow-row fu fu2">
+          <span class="res-eyebrow-dot"></span>
+          <span class="eyebrow">Ton profil de marque</span>
+        </div>
+        <h1 class="res-name fu fu3">${p.nameHtml}</h1>
+      </div>
+
+      <!-- Right: logo + tagline + tags -->
+      <div class="res-hero-right">
+        <div class="res-logo-row fu fu1">
+          <a class="logo" id="logo-res" href="#">
+            <span class="logo-name">Atelier 24</span>
+          </a>
+        </div>
+        <div>
+          <p class="res-tagline fu fu4">"${p.tagline}"</p>
+          <div class="res-tags fu fu4">
+            ${p.tags.map(t => `<span class="res-tag">${t}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /res-hero-band -->
+
+  <!-- Content -->
+  <div class="res-content-wrap" style="padding: 0 24px;">
+
+    <div class="fu fu4">
+      <div class="res-sec-label">
+        <span class="res-sec-num">01</span>
+        <span class="res-sec-label-text">Diagnostic</span>
+        <span class="res-sec-line"></span>
+      </div>
+      <div class="res-diag"><p>${p.diagnostic}</p></div>
+    </div>
+
+    <div class="res-divider"></div>
+
+    <div class="fu fu5">
+      <div class="res-sec-label">
+        <span class="res-sec-num">02</span>
+        <span class="res-sec-label-text">2 forces visuelles à exploiter</span>
+        <span class="res-sec-line"></span>
+      </div>
+      <div class="res-forces">
+        ${p.forces.map(f => `
+        <div class="res-force">
+          <span class="res-force-arr">&#8594;</span>
+          <span class="res-force-txt">${f}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="res-divider"></div>
+
+    <div class="fu fu5">
+      <div class="res-sec-label">
+        <span class="res-sec-num">03</span>
+        <span class="res-sec-label-text">Le piège à éviter</span>
+        <span class="res-sec-line"></span>
+      </div>
+      <div class="res-piege">
+        <p>${p.piege}</p>
+      </div>
+    </div>
+
+    ${buildBento(p)}
+
+    <div class="res-cta fu fu6">
+      <h2 class="res-cta-h">${p.ctaHeadline}</h2>
+      <a href="https://cal.com/jeremy-servetto/appelstrategique" class="btn-calendly" target="_blank" rel="noopener noreferrer">
+        Réserver un appel découverte gratuit
+        <svg class="btn-cal-arr" width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <p class="res-cta-note">Appel 30 min · Gratuit · Sans engagement</p>
+    </div>
+
+    <p class="res-footer">© Atelier 24 — Identité visuelle stratégique</p>
+
+  </div><!-- /res-content-wrap -->
+
+</div>`;
+
+  document.getElementById('res-inner').innerHTML = html;
+  showScreen('screen-result');
+
+  const logoRes = document.getElementById('logo-res');
+  if (logoRes) logoRes.addEventListener('click', e => { e.preventDefault(); showScreen('screen-capture'); });
+}
+
+/* ── LOGO NAVIGATION ─────────────────────────────────────── */
+document.getElementById('logo-cap').addEventListener('click', e => { e.preventDefault(); showScreen('screen-capture'); });
+document.getElementById('logo-qz').addEventListener('click', e => {
+  e.preventDefault();
+  if (confirm('Recommencer le quiz depuis le début ?')) {
+    showScreen('screen-capture');
+  }
+});
+</script>
+
+</body>
+</html>
